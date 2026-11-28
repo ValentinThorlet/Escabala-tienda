@@ -168,7 +168,7 @@ function pintarPortada() {
 
 function pintarNav() {
   const eqs = equipos();
-  const html = [`<a href="#equipo/todos" class="${E.filtroEquipo === "todos" ? "activo" : ""}">Todas</a>`,
+  const html = [`<a href="#equipo/todos" class="${E.filtroEquipo === "todos" ? "activo" : ""}">TODAS</a>`,
     ...eqs.map((eq) => `<a href="#equipo/${slug(eq)}" class="${E.filtroEquipo === slug(eq) ? "activo" : ""}">${esc(eq)}</a>`)].join("");
   $("#nav").innerHTML = html; $("#nav-celu").innerHTML = html;
 }
@@ -207,7 +207,7 @@ function pintarCatalogo() {
   $("#cat-titulo").textContent = E.busca ? `RESULTADOS PARA "${E.busca.toUpperCase()}"` : eqNombre ? `CAMISETAS DE ${eqNombre.toUpperCase()}` : "TODAS LAS CAMISETAS";
   const versiones = [...new Set(visibles().map((p) => p.version).filter(Boolean))];
   $("#filtros").innerHTML = `
-    <button class="filtro ${E.filtroEquipo === "todos" ? "activo" : ""}" data-eq="todos">Todas</button>
+    <button class="filtro ${E.filtroEquipo === "todos" ? "activo" : ""}" data-eq="todos">TODAS</button>
     ${equipos().map((eq) => `<button class="filtro ${E.filtroEquipo === slug(eq) ? "activo" : ""}" data-eq="${slug(eq)}">${esc(eq)}</button>`).join("")}
     <span class="separador"></span>
     <select id="f-talle" aria-label="Talle"><option value="">Todos los talles</option>${TALLES.map((t) => `<option ${E.filtroTalle === t ? "selected" : ""}>${t}</option>`).join("")}</select>
@@ -224,7 +224,7 @@ function tarjeta(p) {
   const d = disponible(p);
   const tag = d <= 0 ? `<span class="prod-tag agotado">AGOTADO</span>` : d === 1 ? `<span class="prod-tag ultima">ÚLTIMA UNIDAD</span>` : "";
   return `<button class="prod ${d <= 0 ? "agotado" : ""}" data-prod="${p.id}">
-    <div class="prod-img">${fotoDe(p)}${tag}<span class="prod-precio">${plata(p.precio)}</span></div>
+    <div class="prod-img">${fotoDe(p)}${tag}<span class="prod-precio">${plata(p.precio)}</span>${(() => { const n = galeriaDe(p).length; return n > 1 ? `<span class="prod-puntos">${Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""; })()}</div>
     <div class="prod-info">
       <div class="prod-nombre">${esc(nombre(p))}</div>
       <div class="prod-version">${esc(p.equipo)} · ${esc(p.version || p.modelo)}</div>
@@ -438,7 +438,7 @@ function aviso(html) {
 // ------------------------------------------------------------
 document.addEventListener("click", (ev) => {
   const t = ev.target;
-  const prod = t.closest("[data-prod]"); if (prod) { abrirFicha(prod.dataset.prod); return; }
+  const prod = t.closest("[data-prod]"); if (prod) { if (Date.now() - ultimoDeslizar < 500) return; abrirFicha(prod.dataset.prod); return; }
   if (t.closest("[data-cerrar]")) { cerrarCapas(); return; }
   const ay = t.closest("[data-ayuda]"); if (ay) { ev.preventDefault(); abrirAyuda(ay.dataset.ayuda); return; }
   if (t.classList.contains("capa")) { cerrarCapas(); return; }
@@ -485,6 +485,56 @@ document.addEventListener("change", (ev) => {
   if (ev.target.id === "f-version") { E.filtroVersion = ev.target.value; pintarCatalogo(); }
   if (ev.target.id === "f-orden") { E.orden = ev.target.value; pintarCatalogo(); }
 });
+// Catálogo en el celular: deslizar la foto de una camiseta a la izquierda/derecha para ver las otras
+let ultimoDeslizar = 0, toque = null;
+document.addEventListener("touchstart", (ev) => {
+  const caja = ev.target.closest?.(".prod .prod-img");
+  toque = caja ? { caja, x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+}, { passive: true });
+document.addEventListener("touchend", (ev) => {
+  if (!toque) return;
+  const { caja, x, y } = toque; toque = null;
+  const dx = ev.changedTouches[0].clientX - x, dy = ev.changedTouches[0].clientY - y;
+  if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy)) return;     // fue un toque o un scroll para abajo
+  const card = caja.closest("[data-prod]"), p = E.productos.find((q) => q.id === card.dataset.prod);
+  const g = p ? galeriaDe(p) : [], img = caja.querySelector("img");
+  if (!img || g.length < 2) return;
+  ultimoDeslizar = Date.now();
+  if (!img.dataset.original) img.dataset.original = img.getAttribute("src");
+  const n = Math.min(g.length - 1, Math.max(0, Number(card.dataset.n || 0) + (dx < 0 ? 1 : -1)));
+  if (n === Number(card.dataset.n || 0)) return;
+  card.dataset.n = n;
+  img.src = n === 0 ? img.dataset.original : g[n];
+  img.classList.remove("desliza-izq", "desliza-der"); void img.offsetWidth;
+  img.classList.add(dx < 0 ? "desliza-izq" : "desliza-der");
+  caja.querySelectorAll(".prod-puntos i").forEach((el, i) => el.classList.toggle("on", i === n));
+  if (n + 1 < g.length) { const im = new Image(); im.src = g[n + 1]; }
+});
+
+// Catálogo: al pasar el mouse por una camiseta, sus fotos van cambiando (solo en compu)
+let hoverTimer = null, hoverCard = null;
+document.addEventListener("mouseover", (ev) => {
+  const card = ev.target.closest?.(".prod[data-prod]");
+  if (card === hoverCard) return;
+  dejarCard();
+  if (!card || !matchMedia("(hover: hover)").matches) return;
+  const p = E.productos.find((x) => x.id === card.dataset.prod);
+  const g = p ? galeriaDe(p) : [];
+  const img = card.querySelector(".prod-img img");
+  if (!img || g.length < 2) return;
+  hoverCard = card; img.dataset.original = img.src;
+  g.forEach((u) => { const im = new Image(); im.src = u; });
+  let n = g.indexOf(img.getAttribute("src")); if (n < 0) n = 0;
+  const pasar = () => { n = (n + 1) % g.length; img.src = g[n]; };
+  pasar();
+  hoverTimer = setInterval(pasar, 1200);
+});
+function dejarCard() {
+  clearInterval(hoverTimer); hoverTimer = null;
+  if (hoverCard) { const img = hoverCard.querySelector(".prod-img img"); if (img?.dataset.original) img.src = img.dataset.original; }
+  hoverCard = null;
+}
+
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") cerrarCapas();
   if (ev.key === "Enter" && ev.target.id === "buscar") $("#catalogo").scrollIntoView();
