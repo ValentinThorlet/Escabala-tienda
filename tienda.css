@@ -114,7 +114,8 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .prod { text-align: left; background: none; border: 1px solid transparent; padding: 0 0 12px; display: flex; flex-direction: column; }
 .prod:hover { border-color: var(--tinta); }
 .prod-img { position: relative; aspect-ratio: 1; background: var(--gris); overflow: hidden; }
-.prod-img img { width: 100%; height: 100%; object-fit: cover; }
+.prod-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+@media (hover: hover) { .prod:hover .prod-img img { transform: scale(1.07); } }
 .prod-precio { position: absolute; left: 10px; bottom: 10px; background: #fff; font-weight: 700; font-size: 14px; padding: 2px 6px; }
 .prod-tag { position: absolute; left: 10px; top: 10px; background: var(--tinta); color: #fff; font-family: var(--f-tit); font-weight: 700;
   font-size: 13px; letter-spacing: 1px; padding: 3px 8px; }
@@ -288,3 +289,13 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .pago-fila { display: flex; justify-content: space-between; padding: 8px 2px 0; font-size: 15px; }
 .pago-pasos { margin: 10px 0 0; padding-left: 20px; color: var(--suave); font-size: 14px; }
 .pago-pasos li { margin-bottom: 3px; }
+
+/* Puntitos de fotos en las tarjetas (solo celular) y animación al deslizar */
+.prod-puntos { display: none; position: absolute; left: 0; right: 0; bottom: 8px; justify-content: center; gap: 5px; pointer-events: none; }
+.prod-puntos i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 2px rgba(0,0,0,.4); }
+.prod-puntos i.on { background: #fff; }
+@media (hover: none) { .prod-puntos { display: flex; } .prod-img .prod-precio { bottom: 22px; } }
+.prod-img img.desliza-izq { animation: desliza-izq .25s ease-out; }
+.prod-img img.desliza-der { animation: desliza-der .25s ease-out; }
+@keyframes desliza-izq { from { transform: translateX(30%); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes desliza-der { from { transform: translateX(-30%); opacity: .3; } to { transform: none; opacity: 1; } }
