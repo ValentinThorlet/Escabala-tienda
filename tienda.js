@@ -34,7 +34,8 @@ const E = {
 //  EQUIPOS: orden e imagen
 // ------------------------------------------------------------
 const metaEquipo = (eq) => E.equipos.find((e) => e.id === slug(eq)) || null;
-const imagenEquipo = (eq) => metaEquipo(eq)?.imagen || (["boca", "river", "argentina"].includes(slug(eq)) ? `img/equipo-${slug(eq)}.jpg` : "");
+// Boca, River y Argentina usan las imágenes HD de la carpeta img/; otros equipos, la que se cargó en la app
+const imagenEquipo = (eq) => ["boca", "river", "argentina"].includes(slug(eq)) ? `img/equipo-${slug(eq)}.jpg` : (metaEquipo(eq)?.imagen || "");
 function ordenEquipo(eq) {
   const m = metaEquipo(eq);
   if (m && Number.isFinite(m.orden)) return m.orden;
