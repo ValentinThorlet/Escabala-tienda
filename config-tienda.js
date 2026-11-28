@@ -24,6 +24,8 @@ export const TIENDA = {
 
   // Portada: imágenes grandes que van pasando solas (podés agregar o sacar).
   // "posicion" = qué parte de la foto se prioriza cuando se recorta (ej: "center 30%" = un poco más arriba del centro).
+  // "imagenCelular" (opcional) = otra foto solo para celulares, vertical (ej: 1080 x 1350). Si queda vacío, usa la misma.
+  // Medida ideal de "imagen" para compu: 2400 x 1000 o más.
   portadas: [
     {
       imagen: "img/portada-boca.jpg",

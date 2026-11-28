@@ -80,7 +80,10 @@ function pintarPortada() {
   const lista = TIENDA.portadas || [];
   if (!lista.length) { $("#portada").remove(); return; }
   $("#slides").innerHTML = lista.map((s, i) => `<div class="slide ${i ? "" : "activa"}" aria-roledescription="diapositiva" aria-label="${i + 1} de ${lista.length}">
-      <img src="${s.imagen}" alt="${esc(s.titulo)}" style="object-position:${s.posicion || "center"}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
+      <picture>
+        ${s.imagenCelular ? `<source media="(max-width: 700px)" srcset="${s.imagenCelular}">` : ""}
+        <img src="${s.imagen}" alt="${esc(s.titulo)}" style="object-position:${s.posicion || "center"}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
+      </picture>
       <div class="portada-texto">
         <h1><span>${esc(s.titulo)}</span></h1>
         ${s.subtitulo ? `<p><span>${esc(s.subtitulo)}</span></p>` : ""}

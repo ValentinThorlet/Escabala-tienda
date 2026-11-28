@@ -61,17 +61,19 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .nav-celu { display: none; }
 
 /* ---------- Portada ---------- */
-.portada { position: relative; height: min(76vh, 760px); min-height: 440px; overflow: hidden; background: var(--gris2); }
+.portada { position: relative; height: min(62vh, 620px); min-height: 420px; overflow: hidden; background: #111; }
+#slides { position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; }
 .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+.slide > picture { display: contents; }
 .slide.activa { opacity: 1; pointer-events: auto; }
-.slide > img { width: 100%; height: 100%; object-fit: cover; }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.35), rgba(0,0,0,0) 45%); pointer-events: none; }
-.portada-texto { position: absolute; z-index: 2; left: max(40px, calc((100vw - var(--ancho)) / 2 + 40px)); bottom: 56px; max-width: 640px; }
+.portada-texto { position: absolute; z-index: 2; left: 40px; bottom: 56px; max-width: 640px; }
 .flecha { position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; background: #fff; border: 0;
   display: grid; place-items: center; opacity: .85; }
 .flecha:hover { opacity: 1; }
 .flecha.izq { left: 16px; } .flecha.der { right: 16px; }
-.puntos { position: absolute; z-index: 3; right: max(40px, calc((100vw - var(--ancho)) / 2 + 40px)); bottom: 28px; display: flex; gap: 8px; }
+.puntos { position: absolute; z-index: 3; right: max(40px, calc((100vw - 1440px) / 2 + 40px)); bottom: 28px; display: flex; gap: 8px; }
 .puntos button { width: 34px; height: 4px; border: 0; padding: 0; background: rgba(255,255,255,.5); }
 .puntos button.activo { background: #fff; }
 .portada h1 span { background: #fff; color: var(--tinta); font-size: 34px; padding: 4px 10px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.32; }
