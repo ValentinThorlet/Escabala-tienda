@@ -76,14 +76,48 @@
     </section>
   </main>
 
+  <!-- Sobre nosotros -->
+  <section class="sobre" id="sobre">
+    <h2 id="sobre-titulo"></h2>
+    <div id="sobre-texto"></div>
+    <img src="icons/logo.png" alt="Es Cábala" class="sobre-logo">
+  </section>
+
   <footer class="pie">
-    <div class="pie-marca">
-      <img src="icons/logo.png" alt="">
-      <div><b>ES CÁBALA</b><small>Pasión que nos une. Lugar que nos encuentra.</small></div>
+    <div class="pie-cols">
+      <div class="pie-col">
+        <h4>AYUDA</h4>
+        <a href="#" data-ayuda="preguntas">Preguntas frecuentes</a>
+        <a href="#" data-ayuda="como-comprar">Cómo comprar</a>
+        <a href="#" data-ayuda="pago">Medios de pago</a>
+        <a href="#" data-ayuda="envio">Envíos</a>
+        <a href="#" data-ayuda="cambios">Cambios y devoluciones</a>
+      </div>
+      <div class="pie-col">
+        <h4>ES CÁBALA</h4>
+        <a href="#sobre">Sobre nosotros</a>
+        <a href="#catalogo">Ver todas las camisetas</a>
+        <h4 class="sep">EQUIPOS</h4>
+        <a href="#equipo/boca">Boca</a>
+        <a href="#equipo/river">River</a>
+        <a href="#equipo/argentina">Argentina</a>
+      </div>
+      <div class="pie-col">
+        <h4>SEGUINOS</h4>
+        <div class="pie-redes" id="pie-links"></div>
+        <a class="pie-fiscal oculto" id="pie-fiscal" target="_blank" rel="noopener"><img alt="Data Fiscal"></a>
+      </div>
     </div>
-    <div class="pie-links" id="pie-links"></div>
-    <small class="pie-copy" id="pie-copy"></small>
+    <div class="pie-base">
+      <div class="pie-marca"><img src="icons/logo.png" alt=""><b>ES CÁBALA</b></div>
+      <small class="pie-copy" id="pie-copy"></small>
+    </div>
   </footer>
+
+  <!-- Ayuda -->
+  <div class="capa oculto" id="capa-ayuda" role="dialog" aria-modal="true" aria-label="Ayuda">
+    <div class="panel" id="panel-ayuda"></div>
+  </div>
 
   <!-- Ficha de producto -->
   <div class="capa oculto" id="capa-producto" role="dialog" aria-modal="true" aria-label="Producto">

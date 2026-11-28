@@ -46,6 +46,48 @@ export const TIENDA = {
   ],
   segundosPorPortada: 6,
 
+
+  // ---------- Texto "Sobre nosotros" (al final de la página) ----------
+  sobreTitulo: "ES CÁBALA: CAMISETAS DE FÚTBOL EN RESISTENCIA, CHACO",
+  sobre: [
+    "El fútbol nos une. Es la previa con amigos, el grito de gol y esa camiseta que te ponés porque es la de la suerte. De ahí viene nuestro nombre: Es Cábala.",
+    "Somos una tienda de Resistencia, Chaco, armada por tres amigos que comparten la misma pasión. Traemos camisetas de Boca, River y la Selección Argentina, en calidad importada y nacional, para que encuentres la tuya al mejor precio.",
+    "Nos podés encontrar en las ferias de la ciudad o comprar desde acá: elegís tu camiseta y tu talle, nos mandás el pedido por mensaje y coordinamos el pago y la entrega. Hacemos envíos a todo el país y en Resistencia el envío es gratis.",
+  ],
+
+  // ---------- Ayuda (se abre desde los links del pie) ----------
+  // Revisen y cambien estos textos como quieran. Cada uno es una lista de párrafos.
+  ayuda: {
+    "como-comprar": { titulo: "Cómo comprar", texto: [
+      "1. Elegí tu camiseta y tu talle, y tocá «Agregar al carrito».",
+      "2. Abrí el carrito, completá tu nombre, cómo querés recibirla y cómo vas a pagar.",
+      "3. Tocá «Enviar pedido»: se abre el chat con nosotros con tu pedido ya escrito.",
+      "4. Te confirmamos el stock, coordinamos el pago y la entrega. ¡Listo!",
+    ] },
+    "pago": { titulo: "Medios de pago", texto: [
+      "Aceptamos transferencia, Mercado Pago y efectivo.",
+      "Para transferir o pagar con Mercado Pago usá el alias «escabala.tienda». Después mandanos el comprobante por mensaje.",
+      "El efectivo es para retiro en persona o entregas en Resistencia.",
+    ] },
+    "envio": { titulo: "Envíos", texto: [
+      "Enviamos a todo el país. El costo depende de tu ciudad: te lo pasamos cuando nos mandás el pedido.",
+      "En Resistencia el envío es gratis. También podés retirarla en persona, coordinando por mensaje.",
+    ] },
+    "cambios": { titulo: "Cambios y devoluciones", texto: [
+      "Si el talle no te queda, escribinos y lo cambiamos por otro talle disponible. La camiseta tiene que estar sin usar y con su etiqueta.",
+      "Coordinamos el cambio por mensaje. Si es por envío, el costo del nuevo envío corre por cuenta del cliente.",
+    ] },
+    "preguntas": { titulo: "Preguntas frecuentes", texto: [
+      "¿Las camisetas son originales? Trabajamos dos calidades: Importada (G5) y Nacional. En cada camiseta vas a ver cuál es.",
+      "¿Cómo sé mi talle? Escribinos y te pasamos las medidas de cada talle.",
+      "¿Cuánto tarda el envío? Depende de tu ciudad; dentro de Resistencia la entregamos en el día o al siguiente.",
+      "¿Puedo reservar una camiseta? Sí, escribinos y la apartamos por un tiempo.",
+    ] },
+  },
+
+  // Data Fiscal de ARCA (opcional): si lo tienen, peguen acá el link que les da ARCA y la imagen del QR (ej: "img/data-fiscal.jpg").
+  dataFiscal: { link: "", imagen: "" },
+
   ciudadEnvioGratis: "Resistencia",
   mediosDePago: ["Transferencia", "Mercado Pago", "Efectivo"],
 

@@ -63,13 +63,34 @@ function carpetaFotos(p) {
   if (tipo && FOTOS[`${base}-${tipo}`]) return `${base}-${tipo}`;
   return FOTOS[base] ? base : null;
 }
-const galeriaDe = (p) => { const c = carpetaFotos(p); return c ? Array.from({ length: FOTOS[c] }, (_, i) => `img/productos/${c}/${i + 1}.jpg`) : []; };
+// Galería de la ficha: primero la foto que cargaron en la app, después las fotos de la camiseta
+const galeriaDe = (p) => {
+  const c = carpetaFotos(p);
+  const extra = c ? Array.from({ length: FOTOS[c] }, (_, i) => `img/productos/${c}/${i + 1}.jpg`) : [];
+  return p.foto ? [p.foto, ...extra] : extra;
+};
+
+const ICONO_IG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>`;
+
+// Panel de ayuda (cómo comprar, pagos, envíos, cambios, arrepentimiento)
+function abrirAyuda(clave) {
+  const a = TIENDA.ayuda?.[clave];
+  if (!a) return;
+  $("#panel-ayuda").innerHTML = `
+    <div class="panel-top"><h3>${esc(a.titulo.toUpperCase())}</h3><button class="cerrar" data-cerrar aria-label="Cerrar">${icono("x", 22)}</button></div>
+    <div class="ayuda-cuerpo">${a.texto.map((t) => `<p>${esc(t)}</p>`).join("")}
+      ${a.boton ? `<a class="boton-negro" href="${contactoLink(a.mensaje || "")}" target="_blank" rel="noopener"><span>${esc(a.boton)}</span>${icono("arrow-right", 20)}</a>` : ""}
+      <div class="ayuda-otras">${Object.entries(TIENDA.ayuda).filter(([k]) => k !== clave).map(([k, o]) => `<a href="#" data-ayuda="${k}">${esc(o.titulo)} ${icono("arrow-right", 16)}</a>`).join("")}</div>
+    </div>`;
+  $("#capa-ayuda").classList.remove("oculto");
+  document.body.style.overflow = "hidden";
+}
 
 function fotoDe(p, clase = "") {
-  const c = carpetaFotos(p);
-  if (c) return `<img class="${clase}" src="img/productos/${c}/mini.jpg" alt="${esc(nombre(p))}" loading="lazy">`;
   if (p.foto) return `<img class="${clase}" src="${p.foto}" alt="${esc(nombre(p))}" loading="lazy">`;
   const img = imagenEquipo(p.equipo);
+  const c = carpetaFotos(p);
+  if (c) return `<img class="${clase}" src="img/productos/${c}/mini.jpg" alt="${esc(nombre(p))}" loading="lazy">`;
   if (img) return `<img class="${clase}" src="${img}" alt="${esc(nombre(p))}" loading="lazy">`;
   return `<div class="sin-foto" style="background:linear-gradient(135deg,#132231,#2f5d8a)">${icono("shirt", 48)}<span>${esc(p.equipo.toUpperCase())}</span></div>`;
 }
@@ -89,8 +110,14 @@ function pintarFijos() {
   $("#txt-pagos").textContent = TIENDA.mediosDePago.join(", ").replace(/, ([^,]*)$/, " o $1") + (TIENDA.alias ? ` · Alias: ${TIENDA.alias}` : "");
   const links = [];
   if (TIENDA.whatsapp) links.push(`<a href="https://wa.me/${TIENDA.whatsapp}" target="_blank" rel="noopener">${icono("message-circle", 20)} WhatsApp</a>`);
-  if (TIENDA.instagram) links.push(`<a href="https://instagram.com/${TIENDA.instagram}" target="_blank" rel="noopener">${icono("camera", 20)} @${esc(TIENDA.instagram)}</a>`);
+  if (TIENDA.instagram) links.push(`<a href="https://instagram.com/${TIENDA.instagram}" target="_blank" rel="noopener">${ICONO_IG} @${esc(TIENDA.instagram)}</a>`);
   $("#pie-links").innerHTML = links.join("");
+  $("#sobre-titulo").textContent = TIENDA.sobreTitulo || "";
+  $("#sobre-texto").innerHTML = (TIENDA.sobre || []).map((t) => `<p>${esc(t)}</p>`).join("");
+  if (!TIENDA.sobre?.length) $("#sobre").remove();
+  if (TIENDA.dataFiscal?.link && TIENDA.dataFiscal?.imagen) {
+    const f = $("#pie-fiscal"); f.href = TIENDA.dataFiscal.link; f.querySelector("img").src = TIENDA.dataFiscal.imagen; f.classList.remove("oculto");
+  }
   $("#pie-copy").textContent = `© ${new Date().getFullYear()} Es Cábala · Resistencia, Chaco`;
   // barra de promos que rota
   let i = 0; const t = $("#promo-texto");
@@ -272,7 +299,7 @@ function activarGaleria(g) {
   });
 }
 function cerrarCapas() {
-  $("#capa-producto").classList.add("oculto"); $("#capa-bolsa").classList.add("oculto");
+  $("#capa-producto").classList.add("oculto"); $("#capa-bolsa").classList.add("oculto"); $("#capa-ayuda").classList.add("oculto");
   document.body.style.overflow = ""; E.abierto = null;
   if (location.hash.startsWith("#producto/")) history.replaceState(null, "", "#catalogo");
 }
@@ -398,6 +425,7 @@ document.addEventListener("click", (ev) => {
   const t = ev.target;
   const prod = t.closest("[data-prod]"); if (prod) { abrirFicha(prod.dataset.prod); return; }
   if (t.closest("[data-cerrar]")) { cerrarCapas(); return; }
+  const ay = t.closest("[data-ayuda]"); if (ay) { ev.preventDefault(); abrirAyuda(ay.dataset.ayuda); return; }
   if (t.classList.contains("capa")) { cerrarCapas(); return; }
   if (t.closest("#btn-bolsa")) { abrirBolsa(); return; }
   const eq = t.closest("[data-eq]"); if (eq) { E.filtroEquipo = eq.dataset.eq; pintarCatalogo(); return; }
