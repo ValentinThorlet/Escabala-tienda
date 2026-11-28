@@ -180,7 +180,8 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 
 .ficha { display: grid; grid-template-columns: 1.1fr 1fr; }
 .ficha-img { position: relative; background: var(--gris); aspect-ratio: 1; overflow: hidden; }
-.ficha-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ficha-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .18s ease; }
+.ficha-img img.cambiando { opacity: .25; }
 .gal-flecha { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: rgba(255,255,255,.92);
   display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: .85; }
 .gal-flecha:hover { opacity: 1; }

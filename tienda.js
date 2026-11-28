@@ -282,12 +282,26 @@ function activarGaleria(g) {
   const caja = $("#ficha-img");
   if (!caja || g.length < 2) return;
   let n = 0;
-  const ir = (i) => {
+  // precargar todas para que el cambio sea instantáneo
+  g.forEach((u) => { const im = new Image(); im.src = u; });
+  const ir = (i, auto = false) => {
     n = (i + g.length) % g.length;
-    caja.querySelector("img").src = g[n];
+    const img = caja.querySelector("img");
+    img.classList.add("cambiando");
+    setTimeout(() => { img.src = g[n]; img.classList.remove("cambiando"); }, 180);
     $("#gal-num").textContent = `${n + 1} / ${g.length}`;
     document.querySelectorAll(".gal-minis button").forEach((b, j) => b.classList.toggle("activa", j === n));
+    if (!auto) reiniciar();
   };
+  // pasan solas cada 4 segundos; si el cliente toca una flecha o miniatura, el contador vuelve a empezar
+  const reiniciar = () => {
+    clearInterval(E.galTimer);
+    E.galTimer = setInterval(() => {
+      if (!document.body.contains(caja)) { clearInterval(E.galTimer); return; }
+      ir(n + 1, true);
+    }, 4000);
+  };
+  reiniciar();
   caja.querySelectorAll("[data-gal]").forEach((b) => (b.onclick = () => ir(n + Number(b.dataset.gal))));
   document.querySelectorAll("[data-gal-ir]").forEach((b) => (b.onclick = () => ir(Number(b.dataset.galIr))));
   let x0 = null;
@@ -299,6 +313,7 @@ function activarGaleria(g) {
   });
 }
 function cerrarCapas() {
+  clearInterval(E.galTimer);
   $("#capa-producto").classList.add("oculto"); $("#capa-bolsa").classList.add("oculto"); $("#capa-ayuda").classList.add("oculto");
   document.body.style.overflow = ""; E.abierto = null;
   if (location.hash.startsWith("#producto/")) history.replaceState(null, "", "#catalogo");
