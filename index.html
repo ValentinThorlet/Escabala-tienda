@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0d1b2a">
   <meta property="og:title" content="Es Cábala · Tienda de camisetas de fútbol">
   <meta property="og:description" content="Pasión que nos une. Camisetas de Boca, River y la Selección. Envíos a todo el país.">
-  <meta property="og:image" content="img/hero.jpg">
+  <meta property="og:image" content="img/portada-boca.jpg">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="tienda.css">
@@ -35,16 +35,11 @@
   </header>
 
   <main id="inicio">
-    <section class="portada" id="portada">
-      <picture>
-        <source id="portada-celu" media="(max-width: 700px)">
-        <img id="portada-img" alt="">
-      </picture>
-      <div class="portada-texto">
-        <h1><span id="portada-titulo"></span></h1>
-        <p><span id="portada-sub"></span></p>
-        <a class="boton-blanco" href="#catalogo" id="portada-boton"></a>
-      </div>
+    <section class="portada" id="portada" aria-roledescription="carrusel" aria-label="Portada">
+      <div id="slides"></div>
+      <button class="flecha izq" id="flecha-izq" aria-label="Anterior"></button>
+      <button class="flecha der" id="flecha-der" aria-label="Siguiente"></button>
+      <div class="puntos" id="puntos"></div>
     </section>
 
     <section class="seccion" id="equipos">

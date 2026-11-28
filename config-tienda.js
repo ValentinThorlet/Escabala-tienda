@@ -11,6 +11,10 @@ export const TIENDA = {
 
   instagram: "escabala.tienda",
 
+  // Datos para pagar por transferencia / Mercado Pago (se muestran en el carrito)
+  alias: "escabala.tienda",
+  titular: "",          // nombre del titular de la cuenta (opcional, da confianza). Ej: "Luciano Thorlet"
+
   // Mensajes de la barra de arriba (van rotando)
   promos: [
     "ENVÍOS A TODO EL PAÍS",
@@ -18,14 +22,27 @@ export const TIENDA = {
     "PAGÁ CON TRANSFERENCIA, MERCADO PAGO O EFECTIVO",
   ],
 
-  // Portada (la imagen grande de arriba). Podés cambiar la foto subiendo otra con el mismo nombre.
-  portada: {
-    imagen: "img/hero.jpg",
-    imagenCelular: "img/hero-celu.jpg",
-    titulo: "PASIÓN QUE NOS UNE",
-    subtitulo: "Camisetas de Boca, River y la Selección. Envíos a todo el país.",
-    boton: "COMPRAR AHORA",
-  },
+  // Portada: imágenes grandes que van pasando solas (podés agregar o sacar).
+  // "posicion" = qué parte de la foto se prioriza cuando se recorta (ej: "center 30%" = un poco más arriba del centro).
+  portadas: [
+    {
+      imagen: "img/portada-boca.jpg",
+      posicion: "center 30%",
+      titulo: "PASIÓN AZUL Y ORO",
+      subtitulo: "Camisetas de Boca",
+      boton: "VER CAMISETAS DE BOCA",
+      link: "#equipo/boca",
+    },
+    {
+      imagen: "img/portada-river.jpg",
+      posicion: "45% 35%",
+      titulo: "PASIÓN MILLONARIA",
+      subtitulo: "Camisetas de River",
+      boton: "VER CAMISETAS DE RIVER",
+      link: "#equipo/river",
+    },
+  ],
+  segundosPorPortada: 6,
 
   ciudadEnvioGratis: "Resistencia",
   mediosDePago: ["Transferencia", "Mercado Pago", "Efectivo"],

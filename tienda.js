@@ -60,15 +60,10 @@ function pintarFijos() {
   $("#ico-envio").innerHTML = icono("truck", 30);
   $("#ico-gratis").innerHTML = icono("map-pin", 30);
   $("#ico-pago").innerHTML = icono("wallet", 30);
-  const P = TIENDA.portada;
-  $("#portada-img").src = P.imagen; $("#portada-img").alt = P.titulo;
-  if (P.imagenCelular) $("#portada-celu").srcset = P.imagenCelular;
-  $("#portada-titulo").textContent = P.titulo;
-  $("#portada-sub").textContent = P.subtitulo;
-  $("#portada-boton").innerHTML = `${esc(P.boton)} ${icono("arrow-right", 22)}`;
+  pintarPortada();
   $("#txt-gratis").textContent = `ENVÍO GRATIS EN ${TIENDA.ciudadEnvioGratis.toUpperCase()}`;
   $("#txt-gratis-sub").textContent = "O retirá en persona, coordinando por mensaje";
-  $("#txt-pagos").textContent = TIENDA.mediosDePago.join(", ").replace(/, ([^,]*)$/, " o $1");
+  $("#txt-pagos").textContent = TIENDA.mediosDePago.join(", ").replace(/, ([^,]*)$/, " o $1") + (TIENDA.alias ? ` · Alias: ${TIENDA.alias}` : "");
   const links = [];
   if (TIENDA.whatsapp) links.push(`<a href="https://wa.me/${TIENDA.whatsapp}" target="_blank" rel="noopener">${icono("message-circle", 20)} WhatsApp</a>`);
   if (TIENDA.instagram) links.push(`<a href="https://instagram.com/${TIENDA.instagram}" target="_blank" rel="noopener">${icono("camera", 20)} @${esc(TIENDA.instagram)}</a>`);
@@ -78,6 +73,44 @@ function pintarFijos() {
   let i = 0; const t = $("#promo-texto");
   const mostrar = () => { t.style.opacity = 0; setTimeout(() => { t.textContent = TIENDA.promos[i % TIENDA.promos.length]; t.style.opacity = 1; i++; }, 300); };
   mostrar(); setInterval(mostrar, 4500);
+}
+
+// Portada: imágenes grandes que van pasando solas
+function pintarPortada() {
+  const lista = TIENDA.portadas || [];
+  if (!lista.length) { $("#portada").remove(); return; }
+  $("#slides").innerHTML = lista.map((s, i) => `<div class="slide ${i ? "" : "activa"}" aria-roledescription="diapositiva" aria-label="${i + 1} de ${lista.length}">
+      <img src="${s.imagen}" alt="${esc(s.titulo)}" style="object-position:${s.posicion || "center"}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
+      <div class="portada-texto">
+        <h1><span>${esc(s.titulo)}</span></h1>
+        ${s.subtitulo ? `<p><span>${esc(s.subtitulo)}</span></p>` : ""}
+        ${s.boton ? `<a class="boton-blanco" href="${esc(s.link || "#catalogo")}">${esc(s.boton)} ${icono("arrow-right", 22)}</a>` : ""}
+      </div>
+    </div>`).join("");
+  const una = lista.length < 2;
+  $("#flecha-izq").classList.toggle("oculto", una); $("#flecha-der").classList.toggle("oculto", una);
+  $("#flecha-izq").innerHTML = icono("chevron-left", 24); $("#flecha-der").innerHTML = icono("chevron-right", 24);
+  $("#puntos").innerHTML = una ? "" : lista.map((_, i) => `<button class="${i ? "" : "activo"}" data-slide="${i}" aria-label="Ver portada ${i + 1}"></button>`).join("");
+  let actual = 0, timer;
+  const ir = (n) => {
+    actual = (n + lista.length) % lista.length;
+    document.querySelectorAll(".slide").forEach((el, i) => el.classList.toggle("activa", i === actual));
+    document.querySelectorAll("#puntos button").forEach((el, i) => el.classList.toggle("activo", i === actual));
+    reiniciar();
+  };
+  const reiniciar = () => { clearInterval(timer); if (!una) timer = setInterval(() => ir(actual + 1), (TIENDA.segundosPorPortada || 6) * 1000); };
+  $("#flecha-izq").onclick = () => ir(actual - 1);
+  $("#flecha-der").onclick = () => ir(actual + 1);
+  $("#puntos").onclick = (e) => { const b = e.target.closest("[data-slide]"); if (b) ir(Number(b.dataset.slide)); };
+  // deslizar con el dedo
+  let x0 = null;
+  $("#portada").addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $("#portada").addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 45) ir(actual + (dx < 0 ? 1 : -1));
+  });
+  reiniciar();
 }
 
 function pintarNav() {
@@ -249,6 +282,15 @@ function abrirBolsa() {
         ${P.entrega !== "retiro" ? `<input class="campo" data-campo="direccion" placeholder="Dirección (opcional)" value="${esc(P.direccion)}">` : ""}
         <h4>PAGO</h4>
         <div class="opciones fila">${TIENDA.mediosDePago.map((m) => op("pago", m, esc(m))).join("")}</div>
+        ${TIENDA.alias && ["Transferencia", "Mercado Pago"].includes(P.pago) ? `<div class="pago-datos">
+          <h5>DATOS PARA PAGAR</h5>
+          <div class="alias"><div><small>Alias${P.pago === "Mercado Pago" ? " de Mercado Pago" : ""}</small><b>${esc(TIENDA.alias)}</b></div>
+            <button class="copiar" data-copiar-alias>${icono("clipboard-copy", 16)} COPIAR</button></div>
+          ${TIENDA.titular ? `<div class="pago-fila"><span>Titular</span><b>${esc(TIENDA.titular)}</b></div>` : ""}
+          <div class="pago-fila"><span>Total a transferir</span><b>${plata(totalCarrito())}</b></div>
+          ${P.entrega === "envio" ? `<div class="pago-fila"><span class="item-sub">El envío se paga aparte: te pasamos el costo.</span></div>` : ""}
+          <ol class="pago-pasos"><li>Copiá el alias y transferí desde tu banco o Mercado Pago.</li><li>Tocá <b>Enviar pedido</b> y mandanos la captura del comprobante.</li></ol>
+        </div>` : P.pago === "Efectivo" ? `<p class="nota-pedido" style="margin:0 0 10px">Pagás en efectivo al ${P.entrega === "retiro" ? "retirar" : "recibir"} la camiseta.</p>` : ""}
         <textarea class="campo" data-campo="nota" rows="2" placeholder="¿Algo más? (opcional)">${esc(P.nota)}</textarea>
         <button class="boton-negro" data-enviar><span>${TIENDA.whatsapp ? "ENVIAR PEDIDO POR WHATSAPP" : "ENVIAR PEDIDO POR INSTAGRAM"}</span>${icono("arrow-right", 22)}</button>
         <p class="nota-pedido">${TIENDA.whatsapp
@@ -271,7 +313,8 @@ function textoPedido() {
     : P.entrega === "gratis" ? `Envío en ${TIENDA.ciudadEnvioGratis}${P.direccion ? ` (${P.direccion})` : ""}`
     : `Envío a ${P.ciudad || "(ciudad)"}${P.direccion ? `, ${P.direccion}` : ""}`;
   return [`¡Hola Es Cábala! Quiero hacer este pedido:`, "", ...lineas, "", `Total: ${plata(totalCarrito())}`, "",
-    `Nombre: ${P.nombre}`, `Entrega: ${entrega}`, `Pago: ${P.pago}`, P.nota ? `Nota: ${P.nota}` : ""].filter((l, i, a) => l || a[i - 1]).join("\n").trim();
+    `Nombre: ${P.nombre}`, `Entrega: ${entrega}`,
+    `Pago: ${P.pago}${TIENDA.alias && ["Transferencia", "Mercado Pago"].includes(P.pago) ? ` al alias ${TIENDA.alias} (te mando el comprobante)` : ""}`, P.nota ? `Nota: ${P.nota}` : ""].filter((l, i, a) => l || a[i - 1]).join("\n").trim();
 }
 function contactoLink(texto) {
   return TIENDA.whatsapp ? `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(texto)}` : `https://ig.me/m/${TIENDA.instagram}`;
@@ -329,6 +372,11 @@ document.addEventListener("click", (ev) => {
   if (ope("quitar")) { const [id, talle] = ope("quitar").split("|"); E.carrito = E.carrito.filter((i) => !(i.id === id && i.talle === talle)); guardarCarrito(); abrirBolsa(); return; }
   const op = t.closest("[data-op]"); if (op) { E.pedido[op.dataset.op] = op.dataset.v; guardar("escabala_web_pedido", E.pedido); abrirBolsa(); return; }
   if (t.closest("[data-enviar]")) { enviarPedido(); return; }
+  if (t.closest("[data-copiar-alias]")) {
+    navigator.clipboard?.writeText(TIENDA.alias).then(() => aviso(`${icono("circle-check", 18)} Alias copiado: ${esc(TIENDA.alias)}`))
+      .catch(() => prompt("Copiá el alias:", TIENDA.alias));
+    return;
+  }
 });
 document.addEventListener("input", (ev) => {
   const c = ev.target.dataset?.campo;
