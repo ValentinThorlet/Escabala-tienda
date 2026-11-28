@@ -52,9 +52,14 @@ const FOTOS = {
   "boca-titular-importada": 3, "boca-titular-nacional": 3, "boca-suplente-importada": 3, "boca-suplente-nacional": 3, "boca-aniversario": 3,
   "river-titular-importada": 4, "river-titular-nacional": 3, "river-tricolor-importada": 3, "river-tricolor-nacional": 3,
 };
+// Para saber qué fotos van con cada camiseta se mira el equipo, el título/modelo (titular, suplente…) y la versión (importada/nacional)
+const MODELOS = { titular: "titular", suplente: "suplente", tricolor: "tricolor", aniversario: "aniversario", "pre-partido": "pre-partido", calentamiento: "pre-partido" };
 function carpetaFotos(p) {
   const v = slug(p.version || ""), tipo = v.includes("import") ? "importada" : v.includes("nacional") ? "nacional" : "";
-  const base = `${slug(p.equipo)}-${slug(p.modelo || "")}`;
+  const texto = `-${slug(`${p.titulo || ""} ${p.modelo || ""}`)}-`;
+  const clave = Object.keys(MODELOS).find((k) => texto.includes(`-${k}-`));
+  if (!clave) return null;
+  const base = `${slug(p.equipo)}-${MODELOS[clave]}`;
   if (tipo && FOTOS[`${base}-${tipo}`]) return `${base}-${tipo}`;
   return FOTOS[base] ? base : null;
 }
