@@ -29,7 +29,7 @@ export const TIENDA = {
   portadas: [
     {
       imagen: "img/portada-boca.jpg",
-      posicion: "center 30%",
+      posicion: "35% 45%",
       titulo: "PASIÓN AZUL Y ORO",
       subtitulo: "Camisetas de Boca",
       boton: "VER CAMISETAS DE BOCA",
@@ -37,7 +37,7 @@ export const TIENDA = {
     },
     {
       imagen: "img/portada-river.jpg",
-      posicion: "45% 35%",
+      posicion: "50% 50%",
       titulo: "PASIÓN MILLONARIA",
       subtitulo: "Camisetas de River",
       boton: "VER CAMISETAS DE RIVER",

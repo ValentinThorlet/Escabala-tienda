@@ -113,7 +113,7 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .cargando, .vacio { grid-column: 1 / -1; text-align: center; color: var(--suave); padding: 60px 0; }
 .prod { text-align: left; background: none; border: 1px solid transparent; padding: 0 0 12px; display: flex; flex-direction: column; }
 .prod:hover { border-color: var(--tinta); }
-.prod-img { position: relative; aspect-ratio: 1; background: var(--gris); overflow: hidden; }
+.prod-img { position: relative; aspect-ratio: 4 / 5; background: var(--gris); overflow: hidden; }
 .prod-img img { width: 100%; height: 100%; object-fit: cover; }
 .prod-precio { position: absolute; left: 10px; bottom: 10px; background: #fff; font-weight: 700; font-size: 14px; padding: 2px 6px; }
 .prod-tag { position: absolute; left: 10px; top: 10px; background: var(--tinta); color: #fff; font-family: var(--f-tit); font-weight: 700;
@@ -156,8 +156,17 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .cerrar { background: none; border: 1px solid var(--tinta); width: 40px; height: 40px; display: grid; place-items: center; }
 
 .ficha { display: grid; grid-template-columns: 1.1fr 1fr; }
-.ficha-img { background: var(--gris); aspect-ratio: 1; }
-.ficha-img img { width: 100%; height: 100%; object-fit: cover; }
+.ficha-img { position: relative; background: var(--gris); aspect-ratio: 4 / 5; overflow: hidden; }
+.ficha-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-flecha { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: rgba(255,255,255,.92);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: .85; }
+.gal-flecha:hover { opacity: 1; }
+.gal-flecha.izq { left: 10px; } .gal-flecha.der { right: 10px; }
+.gal-num { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; }
+.gal-minis { display: flex; gap: 6px; padding: 8px; overflow-x: auto; }
+.gal-minis button { flex: 0 0 64px; height: 80px; padding: 0; border: 2px solid transparent; background: var(--gris); cursor: pointer; }
+.gal-minis button.activa { border-color: var(--tinta); }
+.gal-minis img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ficha-datos { padding: 26px 28px 32px; }
 .ficha-eq { font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: 1px; font-size: 13px; }
 .ficha-datos h2 { font-size: 38px; margin: 6px 0 4px; }

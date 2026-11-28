@@ -45,7 +45,24 @@ const ordenar = (lista) => [...lista].sort((a, b) => ordenEquipo(a.equipo) - ord
 function equipos() { const r = []; for (const p of ordenar(E.productos)) if (!r.includes(p.equipo)) r.push(p.equipo); return r; }
 const visibles = () => E.productos.filter((p) => TIENDA.mostrarAgotados || disponible(p) > 0);
 
+// Fotos propias de cada camiseta (carpeta img/productos/<equipo>-<modelo>[-importada|-nacional]/)
+// El número es cuántas fotos hay: 1.jpg es la principal, mini.jpg es la versión chica para el catálogo.
+const FOTOS = {
+  "argentina-titular": 5, "argentina-suplente": 4, "argentina-pre-partido": 2,
+  "boca-titular-importada": 3, "boca-titular-nacional": 3, "boca-suplente-importada": 3, "boca-suplente-nacional": 3, "boca-aniversario": 3,
+  "river-titular-importada": 4, "river-titular-nacional": 3, "river-tricolor-importada": 3, "river-tricolor-nacional": 3,
+};
+function carpetaFotos(p) {
+  const v = slug(p.version || ""), tipo = v.includes("import") ? "importada" : v.includes("nacional") ? "nacional" : "";
+  const base = `${slug(p.equipo)}-${slug(p.modelo || "")}`;
+  if (tipo && FOTOS[`${base}-${tipo}`]) return `${base}-${tipo}`;
+  return FOTOS[base] ? base : null;
+}
+const galeriaDe = (p) => { const c = carpetaFotos(p); return c ? Array.from({ length: FOTOS[c] }, (_, i) => `img/productos/${c}/${i + 1}.jpg`) : []; };
+
 function fotoDe(p, clase = "") {
+  const c = carpetaFotos(p);
+  if (c) return `<img class="${clase}" src="img/productos/${c}/mini.jpg" alt="${esc(nombre(p))}" loading="lazy">`;
   if (p.foto) return `<img class="${clase}" src="${p.foto}" alt="${esc(nombre(p))}" loading="lazy">`;
   const img = imagenEquipo(p.equipo);
   if (img) return `<img class="${clase}" src="${img}" alt="${esc(nombre(p))}" loading="lazy">`;
@@ -196,7 +213,13 @@ function abrirFicha(id) {
   $("#panel-producto").innerHTML = `
     <div class="panel-top"><h3>${esc(p.equipo.toUpperCase())}</h3><button class="cerrar" data-cerrar aria-label="Cerrar">${icono("x", 22)}</button></div>
     <div class="ficha">
-      <div class="ficha-img">${fotoDe(p)}</div>
+      <div class="ficha-galeria">${(() => {
+        const g = galeriaDe(p);
+        if (!g.length) return `<div class="ficha-img">${fotoDe(p)}</div>`;
+        return `<div class="ficha-img" id="ficha-img"><img src="${g[0]}" alt="${esc(nombre(p))}">
+            ${g.length > 1 ? `<button class="gal-flecha izq" data-gal="-1" aria-label="Foto anterior">${icono("chevron-left", 22)}</button><button class="gal-flecha der" data-gal="1" aria-label="Foto siguiente">${icono("chevron-right", 22)}</button><span class="gal-num" id="gal-num">1 / ${g.length}</span>` : ""}</div>
+          ${g.length > 1 ? `<div class="gal-minis">${g.map((u, i) => `<button class="${i ? "" : "activa"}" data-gal-ir="${i}" aria-label="Ver foto ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`;
+      })()}</div>
       <div class="ficha-datos">
         <div class="ficha-eq">${esc(p.equipo)} · ${esc(p.modelo)}</div>
         <h2>${esc(nombre(p).toUpperCase())}</h2>
@@ -217,9 +240,31 @@ function abrirFicha(id) {
         <button class="compartir" data-compartir>${icono("share-2", 16)} Compartir esta camiseta</button>
       </div>
     </div>`;
+  activarGaleria(galeriaDe(p));
   $("#capa-producto").classList.remove("oculto");
   document.body.style.overflow = "hidden";
   if (location.hash !== `#producto/${id}`) history.replaceState(null, "", `#producto/${id}`);
+}
+// Galería de la ficha: flechas, miniaturas y deslizar con el dedo
+function activarGaleria(g) {
+  const caja = $("#ficha-img");
+  if (!caja || g.length < 2) return;
+  let n = 0;
+  const ir = (i) => {
+    n = (i + g.length) % g.length;
+    caja.querySelector("img").src = g[n];
+    $("#gal-num").textContent = `${n + 1} / ${g.length}`;
+    document.querySelectorAll(".gal-minis button").forEach((b, j) => b.classList.toggle("activa", j === n));
+  };
+  caja.querySelectorAll("[data-gal]").forEach((b) => (b.onclick = () => ir(n + Number(b.dataset.gal))));
+  document.querySelectorAll("[data-gal-ir]").forEach((b) => (b.onclick = () => ir(Number(b.dataset.galIr))));
+  let x0 = null;
+  caja.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  caja.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) ir(n + (dx < 0 ? 1 : -1));
+  });
 }
 function cerrarCapas() {
   $("#capa-producto").classList.add("oculto"); $("#capa-bolsa").classList.add("oculto");
