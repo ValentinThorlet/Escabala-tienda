@@ -64,11 +64,22 @@ function carpetaFotos(p) {
   return FOTOS[base] ? base : null;
 }
 // Galería de la ficha: primero la foto que cargaron en la app, después las fotos de la camiseta
+// Galería: si cargaron fotos desde la app (colección "galeria"), se usan esas;
+// si no, las de la carpeta img/productos. La foto principal (la de la app) siempre va primero.
+const GAL = {};                 // fotos ya descargadas, por id de producto
+let leerGaleriaRemota = null;   // se define al conectar con Firebase
+function cargarGaleria(p) {
+  if (!p?.galeriaN || GAL[p.id] || !leerGaleriaRemota) return Promise.resolve(GAL[p?.id]);
+  if (!cargarGaleria.prom) cargarGaleria.prom = {};
+  return (cargarGaleria.prom[p.id] ||= leerGaleriaRemota(p.id).then((f) => (GAL[p.id] = f || [])).catch(() => (GAL[p.id] = [])));
+}
 const galeriaDe = (p) => {
-  const c = carpetaFotos(p);
-  const extra = c ? Array.from({ length: FOTOS[c] }, (_, i) => `img/productos/${c}/${i + 1}.jpg`) : [];
+  let extra;
+  if (p.galeriaN && GAL[p.id]?.length) extra = GAL[p.id];
+  else { const c = carpetaFotos(p); extra = c ? Array.from({ length: FOTOS[c] }, (_, i) => `img/productos/${c}/${i + 1}.jpg`) : []; }
   return p.foto ? [p.foto, ...extra] : extra;
 };
+const cuantasFotos = (p) => (p.galeriaN ? (p.foto ? 1 : 0) + p.galeriaN : galeriaDe(p).length);
 
 const ICONO_IG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>`;
 
@@ -224,7 +235,7 @@ function tarjeta(p) {
   const d = disponible(p);
   const tag = d <= 0 ? `<span class="prod-tag agotado">AGOTADO</span>` : d === 1 ? `<span class="prod-tag ultima">ÚLTIMA UNIDAD</span>` : "";
   return `<button class="prod ${d <= 0 ? "agotado" : ""}" data-prod="${p.id}">
-    <div class="prod-img">${fotoDe(p)}${tag}<span class="prod-precio">${plata(p.precio)}</span>${(() => { const n = galeriaDe(p).length; return n > 1 ? `<span class="prod-puntos">${Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""; })()}</div>
+    <div class="prod-img">${fotoDe(p)}${tag}<span class="prod-precio">${plata(p.precio)}</span>${(() => { const n = cuantasFotos(p); return n > 1 ? `<span class="prod-puntos">${Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""; })()}</div>
     <div class="prod-info">
       <div class="prod-nombre">${esc(nombre(p))}</div>
       <div class="prod-version">${esc(p.equipo)} · ${esc(p.version || p.modelo)}</div>
@@ -273,6 +284,8 @@ function abrirFicha(id) {
       </div>
     </div>`;
   activarGaleria(galeriaDe(p));
+  // si tiene fotos cargadas desde la app y todavía no se bajaron, se bajan y se actualiza la ficha
+  if (p.galeriaN && !GAL[p.id]) cargarGaleria(p).then(() => { if (E.abierto === id && !$("#capa-producto").classList.contains("oculto")) abrirFicha(id); });
   $("#capa-producto").classList.remove("oculto");
   document.body.style.overflow = "hidden";
   if (location.hash !== `#producto/${id}`) history.replaceState(null, "", `#producto/${id}`);
@@ -490,6 +503,7 @@ let ultimoDeslizar = 0, toque = null;
 document.addEventListener("touchstart", (ev) => {
   const caja = ev.target.closest?.(".prod .prod-img");
   toque = caja ? { caja, x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+  if (caja) cargarGaleria(E.productos.find((q) => q.id === caja.closest("[data-prod]")?.dataset.prod));
 }, { passive: true });
 document.addEventListener("touchend", (ev) => {
   if (!toque) return;
@@ -519,13 +533,12 @@ document.addEventListener("mouseover", (ev) => {
   dejarCard();
   if (!card || !matchMedia("(hover: hover)").matches) return;
   const p = E.productos.find((x) => x.id === card.dataset.prod);
-  const g = p ? galeriaDe(p) : [];
   const img = card.querySelector(".prod-img img");
-  if (!img || g.length < 2) return;
+  if (!p || !img || cuantasFotos(p) < 2) return;
+  cargarGaleria(p).then(() => galeriaDe(p).forEach((u) => { const im = new Image(); im.src = u; }));
   hoverCard = card; img.dataset.original = img.src;
-  g.forEach((u) => { const im = new Image(); im.src = u; });
-  let n = g.indexOf(img.getAttribute("src")); if (n < 0) n = 0;
-  const pasar = () => { n = (n + 1) % g.length; img.src = g[n]; };
+  let n = 0;
+  const pasar = () => { const g = galeriaDe(p); if (g.length < 2) return; n = (n + 1) % g.length; img.src = g[n]; };
   pasar();
   hoverTimer = setInterval(pasar, 1200);
 });
@@ -572,9 +585,10 @@ async function arrancar() {
   }
   try {
     const { initializeApp } = await import("./vendor/firebase-app.js");
-    const { initializeFirestore, collection, onSnapshot } = await import("./vendor/firebase-firestore.js");
+    const { initializeFirestore, collection, onSnapshot, doc, getDoc } = await import("./vendor/firebase-firestore.js");
     const app = initializeApp(firebaseConfig, "tienda");
     const db = initializeFirestore(app, {});
+    leerGaleriaRemota = async (id) => { const d = await getDoc(doc(db, "galeria", id)); return d.exists() ? d.data().fotos || [] : []; };
     let listos = 0;
     const listo = () => { if (++listos === 2) recibir(); };   // espera productos y equipos
     let primeraP = true, primeraE = true;
