@@ -44,11 +44,12 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 
 /* ---------- Cabecera ---------- */
 .cabecera { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--linea); }
-.cab-fila { max-width: var(--ancho); margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 12px 40px; }
+.cab-fila { display: flex; align-items: center; gap: 24px; padding: 12px 28px; }   /* ocupa todo el ancho: logo a la izquierda, buscador y carrito a la derecha */
 .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
 .marca img { width: 46px; height: 46px; border-radius: 50%; }
 .marca span { font-family: var(--f-tit); font-weight: 800; font-size: 24px; letter-spacing: 1px; }
 .nav { flex: 1; display: flex; justify-content: center; gap: 28px; }
+.cab-der { margin-left: auto; }
 .nav a, .nav-celu a { font-weight: 700; font-size: 15px; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
 .nav a:hover, .nav a.activo, .nav-celu a.activo { border-bottom-color: var(--tinta); }
 .cab-der { display: flex; align-items: center; gap: 14px; }
@@ -145,8 +146,8 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .sobre-logo { display: block; width: 54px; height: 54px; border-radius: 50%; margin: 18px auto 0; }
 /* ---------- Pie ---------- */
 .pie { background: #000; color: #fff; padding: 46px 40px 26px; border-top: 4px solid #9cc3e6; }
-.pie-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; max-width: var(--ancho); margin: 0 auto; }
-.pie-col { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.pie-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; max-width: 1000px; margin: 0 auto; }
+.pie-col { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
 .pie-col h4 { font-family: var(--f-tit); font-size: 19px; letter-spacing: 1px; margin: 0 0 6px; }
 .pie-col h4.sep { margin-top: 22px; }
 .pie-col a { color: #fff; text-decoration: none; font-size: 15px; }
@@ -154,7 +155,7 @@ h1, h2, h3 { font-family: var(--f-tit); font-weight: 800; letter-spacing: .5px; 
 .arrepentimiento { display: flex; align-items: center; gap: 10px; background: none; border: 1px solid #fff; color: #fff; padding: 8px 14px; cursor: pointer; margin: 4px 0 8px; text-align: left; }
 .arrepentimiento b { font-family: var(--f-tit); font-size: 18px; line-height: 1; letter-spacing: .5px; }
 .arrepentimiento small { display: block; font-size: 10px; letter-spacing: 1.2px; font-family: inherit; font-weight: 600; }
-.pie-redes { display: flex; flex-direction: column; gap: 14px; }
+.pie-redes { display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .pie-redes a { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 600; }
 .pie-fiscal img { width: 110px; margin-top: 18px; }
 .pie-base { max-width: var(--ancho); margin: 40px auto 0; border-top: 1px solid #2a2a2a; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
